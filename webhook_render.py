@@ -1,0 +1,21 @@
+import json
+import os
+from flask import Flask, request, jsonify
+
+app = Flask(__name__)
+
+@app.route('/webhook', methods=['POST'])
+def webhook():
+    data = request.json
+    print(f"[Webhook received] {json.dumps(data, ensure_ascii=False)}")
+    with open('/data/callbacks.json', 'a') as f:
+        f.write(json.dumps(data, ensure_ascii=False) + '\n')
+    return jsonify({"status": "ok"})
+
+@app.route('/health', methods=['GET'])
+def health():
+    return jsonify({"status": "healthy"})
+
+if __name__ == '__main__':
+    port = int(os.environ.get('PORT', 10000))
+    app.run(host='0.0.0.0', port=port)
